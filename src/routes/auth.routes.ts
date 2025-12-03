@@ -1,0 +1,32 @@
+import { Router } from 'express';
+import {
+  register,
+  login,
+  refreshToken,
+  logout,
+  getMe,
+} from '../controllers/auth.controller';
+import { protect } from '../middleware/auth/auth.middleware';
+import { restrictTo } from '../middleware/auth/role.middleware';
+import { USER_ROLES } from '../types/auth';
+
+
+const router = Router();    
+
+router.post('/register', register);
+router.post('/login', login);
+router.post('/refresh-token', refreshToken);
+router.post('/logout', logout);
+
+router.get('/me', protect, getMe);
+
+// Protected routes
+router.get('/admin', protect, restrictTo(USER_ROLES.ADMIN), (req, res) => {
+  res.json({ message: 'Welcome Admin!' });
+});
+
+router.get('/moderator', protect, restrictTo(USER_ROLES.ADMIN, USER_ROLES.MODERATOR), (req, res) => {
+  res.json({ message: 'Moderator or Admin access granted!' });
+});
+
+export default router;
