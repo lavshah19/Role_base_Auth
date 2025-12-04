@@ -9,12 +9,13 @@ import {
 import { protect } from '../middleware/auth/auth.middleware';
 import { restrictTo } from '../middleware/auth/role.middleware';
 import { USER_ROLES } from '../types/auth';
-
+import { validate } from "../middleware/auth/zodValidate";
+import { registerSchema, loginSchema } from "../validators/auth.schema";
 
 const router = Router();    
 
-router.post('/register', register);
-router.post('/login', login);
+router.post('/register',validate(registerSchema), register);
+router.post('/login',validate(loginSchema), login);
 router.post('/refresh-token', refreshToken);
 router.post('/logout', logout);
 

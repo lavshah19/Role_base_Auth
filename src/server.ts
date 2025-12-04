@@ -26,5 +26,4 @@ app.use(globalErrorHandler)
 connectDB()
   .then(() => {
     app.listen(PORT, () => console.log(`Server running on port http://localhost:${PORT}`));
-  })
-  .catch((err) => console.log(err));
+  }).catch((err) => console.log(err));
