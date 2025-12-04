@@ -5,10 +5,9 @@ import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from '.
 import { asyncHandler } from '../utils/asyncHandler';
 import { AuthError } from '../utils/authError';
 import { USER_ROLES } from '../types/auth';
+import { loginLimiter } from '../middleware/rateLimiting/rateLimiter.middleware';
 
-
-
-const sendTokenResponse = async (user: any, res: Response) => {
+const sendTokenResponse = async (user: any, res: Response,email:string,isLogin:boolean ) => {
     const accessToken = generateAccessToken({ id: user._id, role: user.role });
     const refreshToken = generateRefreshToken({ id: user._id });
 
@@ -29,10 +28,12 @@ const sendTokenResponse = async (user: any, res: Response) => {
         sameSite: 'strict',
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
+    await loginLimiter.delete(email.toLocaleLowerCase());
 
     res.json({
         success: true,
         accessToken,
+        message: isLogin ? 'Logged in successfully' : 'Registered successfully',    
         user: {
             _id: user._id,
             name: user.name,
@@ -57,7 +58,7 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
         role: role || USER_ROLES.USER,
     });
 
-    await sendTokenResponse(user, res);
+    await sendTokenResponse(user, res,email,false);
 });
 
 
@@ -70,7 +71,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
         throw new AuthError('Invalid credentials', 401);
     }
 
-    await sendTokenResponse(user, res);
+    await sendTokenResponse(user, res,email,true);
 });
 
 export const refreshToken = asyncHandler(async (req: Request, res: Response) => {
@@ -105,6 +106,7 @@ export const refreshToken = asyncHandler(async (req: Request, res: Response) => 
     res.json({
         success: true,
         accessToken: newAccessToken,
+        message: 'Token refreshed successfully',
     });
 });
 
@@ -121,10 +123,14 @@ export const logout = asyncHandler(async (req: Request, res: Response) => {
         secure: process.env.NODE_ENV === 'production',
     });
 
-    res.json({ message: 'Logged out successfully' });
+    res.json({  success: true, message: 'Logged out successfully' });
 });
 
 
 export const getMe = (req: any, res: Response) => {
-    res.json({ user: req.user });
+    res.json({ 
+        success: true,
+        message: 'User found successfully',
+        user: req.user
+     });
 };

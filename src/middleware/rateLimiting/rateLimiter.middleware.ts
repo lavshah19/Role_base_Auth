@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { RateLimiterRedis } from 'rate-limiter-flexible';
+import { RateLimiterRedis, RateLimiterRes } from 'rate-limiter-flexible';
 import redisClient from '../../config/redis';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { RateLimitError } from '../../utils/rateLimitError';
@@ -13,7 +13,7 @@ const globalLimiter = new RateLimiterRedis({
 });
 
 // Login: 5 attempts per 15 minutes per email
-const loginLimiter = new RateLimiterRedis({
+export const loginLimiter = new RateLimiterRedis({
   storeClient: redisClient,
   points: 5,
   duration: 15 * 60,
@@ -25,7 +25,8 @@ export const globalRateLimiter = asyncHandler(
     try {
       await globalLimiter.consume(req.ip || '');
       next();
-    } catch (rej: any) {
+    } catch (err: unknown) {
+       const rej = err as RateLimiterRes;
       const secs = Math.ceil(rej.msBeforeNext / 1000) || 60;
       throw new RateLimitError(
         'Too many requests from this IP. Please try again later.',
@@ -43,7 +44,8 @@ export const loginRateLimiter = asyncHandler(
     try {
       await loginLimiter.consume(email);
       next();
-    } catch (rej: any) {
+    } catch (err: unknown) {
+      const rej = err as RateLimiterRes;
       const secs = Math.ceil(rej.msBeforeNext / 1000) || 1;
       throw new RateLimitError(
         `Too many login attempts. Try again in ${secs} seconds.`,

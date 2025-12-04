@@ -3,10 +3,9 @@ import { verifyAccessToken } from '../../utils/jwt';
 import User from '../../models/User.model';
 import { AuthError } from '../../utils/authError';
 import { asyncHandler } from '../../utils/asyncHandler';
+import { AuthRequest, SafeUser } from '../../types/auth';
 
-interface AuthRequest extends Request {
-  user?: any;
-}
+
 
 export const protect = asyncHandler(
   async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -27,8 +26,14 @@ export const protect = asyncHandler(
     if (!user) {
       throw new AuthError('User not found', 401);
     }
+    const safeUser:SafeUser ={
+      _id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    }
+    req.user = safeUser;
 
-    req.user = user;
     next();
   }
 );
