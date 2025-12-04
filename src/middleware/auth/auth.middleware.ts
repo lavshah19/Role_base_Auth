@@ -6,7 +6,6 @@ import { asyncHandler } from '../../utils/asyncHandler';
 import { AuthRequest, SafeUser } from '../../types/auth';
 
 
-
 export const protect = asyncHandler(
   async (req: AuthRequest, res: Response, next: NextFunction) => {
     let token;
@@ -19,7 +18,8 @@ export const protect = asyncHandler(
       throw new AuthError('Not authorized, no token', 401);
     }
 
-    const decoded: any = verifyAccessToken(token);
+    const decoded = verifyAccessToken(token) as { id: string; role: string };
+    
 
     const user = await User.findById(decoded.id);
 
