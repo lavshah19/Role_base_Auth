@@ -6,10 +6,16 @@ import authRoutes from './routes/auth.routes';
 import { connectDB } from './config/db';
 import { globalErrorHandler } from './middleware/globalError/globalErrorHandler';
 import { globalRateLimiter } from './middleware/rateLimiting/rateLimiter.middleware';
+import cors from 'cors';
 
 
 
 const app = express();
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  methods: ['GET', 'POST'], // for now only GET and POST are allowed
+  credentials: true,
+}));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
