@@ -11,11 +11,11 @@ import { restrictTo } from '../middleware/auth/role.middleware';
 import { USER_ROLES } from '../types/auth';
 import { validate } from "../middleware/auth/zodValidate";
 import { registerSchema, loginSchema } from "../validators/auth.schema";
-
+import { loginRateLimiter } from '../middleware/rateLimiting/rateLimiter.middleware';
 const router = Router();    
 
-router.post('/register',validate(registerSchema), register);
-router.post('/login',validate(loginSchema), login);
+router.post('/register',loginRateLimiter, validate(registerSchema), register);
+router.post('/login',loginRateLimiter, validate(loginSchema), login);
 router.post('/refresh-token', refreshToken);
 router.post('/logout', logout);
 
